@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DSA 6-Month Placement Schedule</title>
+
+<!-- favicon -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+<!-- PWA / Add to Home Screen -->
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="DSA Schedule" />
+<link rel="apple-touch-icon" href="icon.png" />
+
+<!-- Theme color (green — matches app accent) -->
+<meta name="theme-color" content="#1D9E75" />
+
+<!-- SEO / sharing -->
+<meta name="description" content="6-month DSA placement preparation schedule — track your LeetCode progress day by day." />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f4;
+    --bg3: #eeece8;
+    --text: #1a1a18;
+    --text2: #6b6b67;
+    --text3: #9a9a95;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --green: #1D9E75;
+    --green-bg: #E1F5EE;
+    --green-text: #0F6E56;
+    --blue-bg: #E6F1FB;
+    --blue-text: #185FA5;
+    --amber-bg: #FAEEDA;
+    --amber-text: #854F0B;
+    --coral-bg: #FAECE7;
+    --coral-text: #993C1D;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #f0ede8;
+      --text2: #a8a8a2;
+      --text3: #6b6b67;
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.18);
+      --green-bg: #04342C;
+      --green-text: #9FE1CB;
+      --blue-bg: #042C53;
+      --blue-text: #B5D4F4;
+      --amber-bg: #412402;
+      --amber-text: #FAC775;
+      --coral-bg: #4A1B0C;
+      --coral-text: #F5C4B3;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  .container { max-width: 860px; margin: 0 auto; padding: 2rem 1rem; }
+  h1 { font-size: 22px; font-weight: 500; color: var(--text); }
+  .subtitle { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 1.5rem 0; }
+  .stat { background: var(--bg2); border-radius: var(--radius); padding: .75rem 1rem; text-align: center; }
+  .stat-val { font-size: 24px; font-weight: 500; color: var(--text); }
+  .stat-lbl { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .month-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .mnth-btn { padding: 5px 14px; border-radius: 20px; border: 0.5px solid var(--border2); background: transparent; cursor: pointer; font-size: 13px; color: var(--text2); transition: all .15s; }
+  .mnth-btn:hover { background: var(--bg2); }
+  .mnth-btn.active { background: var(--blue-bg); color: var(--blue-text); border-color: transparent; }
+
+  .week-grid { display: flex; flex-direction: column; gap: 12px; }
+  .week-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .week-head { display: flex; align-items: center; justify-content: space-between; padding: .8rem 1rem; cursor: pointer; user-select: none; gap: 8px; }
+  .week-head:hover { background: var(--bg2); }
+  .week-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .week-badges { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .badge-e { background: #EAF3DE; color: #3B6D11; }
+  .badge-m { background: var(--amber-bg); color: var(--amber-text); }
+  .badge-h { background: var(--coral-bg); color: var(--coral-text); }
+  .badge-done { background: var(--green-bg); color: var(--green-text); }
+  .chevron { font-size: 12px; color: var(--text3); transition: transform .2s; }
+  .chevron.open { transform: rotate(180deg); }
+
+  .days-wrap { border-top: 0.5px solid var(--border); }
+  .day-row { display: grid; grid-template-columns: 95px 1fr; gap: 10px; padding: .65rem 1rem; border-bottom: 0.5px solid var(--border); align-items: start; }
+  .day-row:last-child { border-bottom: none; }
+  .day-name { font-size: 12px; font-weight: 500; color: var(--text2); padding-top: 3px; }
+  .day-name.weekend { color: var(--amber-text); }
+  .day-tasks { display: flex; flex-direction: column; gap: 5px; }
+  .task-item { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+  .task-item:hover .task-txt { color: var(--text); }
+  .task-cb { width: 16px; height: 16px; border-radius: 3px; border: 0.5px solid var(--border2); flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .task-cb.done { background: var(--green); border-color: transparent; }
+  .task-cb.done::after { content: '✓'; font-size: 10px; color: #fff; }
+  .task-txt { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .task-txt.done { color: var(--text3); text-decoration: line-through; }
+
+  .tip-box { background: var(--bg2); border-left: 3px solid var(--green); padding: .6rem .9rem; margin: .75rem 1rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 12px; color: var(--text2); line-height: 1.6; }
+  .tip-label { font-weight: 500; color: var(--green-text); font-size: 11px; margin-bottom: 2px; }
+
+  .week-footer { padding: .5rem 1rem; border-top: 0.5px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .prog-track { flex: 1; background: var(--bg2); border-radius: 4px; height: 5px; overflow: hidden; }
+  .prog-fill { height: 5px; border-radius: 4px; background: var(--green); transition: width .4s; }
+  .prog-label { font-size: 11px; color: var(--text3); min-width: 36px; text-align: right; }
+
+  .dot-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 1.25rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bg3); border: 0.5px solid var(--border2); transition: background .3s; }
+  .dot.done-dot { background: var(--green); border-color: var(--green); }
+  .dot.partial { background: var(--amber-bg); border-color: var(--amber-text); }
+
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .day-row { grid-template-columns: 75px 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:1.5rem">
+    <div>
+      <h1>DSA Placement Schedule</h1>
+      <p class="subtitle">6 months · 1–2 hrs/day · Beginner → Placement-ready</p>
+    </div>
+    <button onclick="resetAll()" style="padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;cursor:pointer;font-size:13px;color:var(--text2)">Reset progress</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-val" id="s-done">0</div><div class="stat-lbl">Tasks done</div></div>
+    <div class="stat"><div class="stat-val" id="s-probs">0</div><div class="stat-lbl">Problems solved</div></div>
+    <div class="stat"><div class="stat-val" id="s-streak">0</div><div class="stat-lbl">Day streak</div></div>
+    <div class="stat"><div class="stat-val" id="s-pct">0%</div><div class="stat-lbl">Overall progress</div></div>
+  </div>
+
+  <div class="dot-strip" id="dotstrip"></div>
+  <div class="month-nav" id="mnav"></div>
+  <div class="week-grid" id="wgrid"></div>
+</div>
+
+<script>
+const SCHEDULE = [
+  // MONTH 1
+  { month:0, title:"Week 1: Arrays & Hashing", tip:"Learn brute force first, then optimize. Don't jump to HashMap straight away.", e:3, m:2, h:0,
+    days:[
+      {n:"Monday",    t:["[Easy] Two Sum – brute force first, then HashMap","Read: HashMap / dictionary concept (15 min)"]},
+      {n:"Tuesday",   t:["[Easy] Contains Duplicate","[Easy] Valid Anagram"]},
+      {n:"Wednesday", t:["Revision: re-solve Monday's problems from scratch","Write down your approach in plain English"]},
+      {n:"Thursday",  t:["[Easy] Best Time to Buy & Sell Stock","[Medium] Product of Array Except Self"]},
+      {n:"Friday",    t:["[Medium] Top K Frequent Elements","Read approach: bucket sort idea"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest (8 PM IST)","Attempt at least 1–2 problems under time pressure"]},
+      {n:"Sunday",    t:["Re-solve hardest problem of this week","Write the approach in your own words"]},
+    ]},
+  { month:0, title:"Week 2: Two Pointers & Sliding Window", tip:"Two pointers always start from ends or move in sync. Draw pointer movement on paper first.", e:3, m:3, h:0,
+    days:[
+      {n:"Monday",    t:["[Easy] Valid Palindrome","[Easy] Two Sum II – Input Array Is Sorted"]},
+      {n:"Tuesday",   t:["[Medium] 3Sum","Spend 30 min, then read approach (not code) if stuck"]},
+      {n:"Wednesday", t:["[Medium] Container With Most Water","Draw the two-pointer movement on paper first"]},
+      {n:"Thursday",  t:["[Medium] Longest Substring Without Repeating Characters","Sliding window template: expand right, shrink left"]},
+      {n:"Friday",    t:["[Medium] Minimum Size Subarray Sum","Review all sliding window problems this week"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Revise: when to use two pointers vs sliding window","Re-solve 3Sum from scratch"]},
+    ]},
+  { month:0, title:"Week 3: Sorting & Binary Search", tip:"Binary search isn't just for arrays — think 'search space'. Master the lo/hi/mid template.", e:3, m:3, h:0,
+    days:[
+      {n:"Monday",    t:["[Easy] Binary Search","Learn the exact lo/hi/mid template — memorize it"]},
+      {n:"Tuesday",   t:["[Medium] Find Minimum in Rotated Sorted Array","[Medium] Search in Rotated Sorted Array"]},
+      {n:"Wednesday", t:["[Medium] Koko Eating Bananas","'Binary search on answer' pattern — very important"]},
+      {n:"Thursday",  t:["[Medium] Time Based Key-Value Store","[Easy] Sqrt(x)"]},
+      {n:"Friday",    t:["Merge Sort dry run on paper (no code)","[Easy] Sort Colors (Dutch flag problem)"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Re-solve Find Min in Rotated Sorted Array","Recite the binary search template from memory"]},
+    ]},
+  { month:0, title:"Week 4: Arrays Deep Dive + Month 1 Review", tip:"Consolidation week — don't add new topics. Goal is speed and confidence.", e:2, m:2, h:1,
+    days:[
+      {n:"Monday",    t:["[Medium] Subarray Sum Equals K","[Easy] Move Zeroes"]},
+      {n:"Tuesday",   t:["[Medium] Longest Consecutive Sequence","Use HashSet approach — O(n)"]},
+      {n:"Wednesday", t:["[Hard] Trapping Rain Water","Hint: two-pointer approach; spend 40 min before reading"]},
+      {n:"Thursday",  t:["Timed mock: 3 Easy problems in 45 min — no hints"]},
+      {n:"Friday",    t:["Month 1 review — list every pattern you learned","Re-solve 1 medium from each of the first 3 weeks"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Rest + read editorial of any unsolved contest problems"]},
+    ]},
+
+  // MONTH 2
+  { month:1, title:"Week 5: Linked Lists", tip:"Always draw pointer movement before touching the keyboard. One wrong pointer = infinite loop.", e:2, m:3, h:1,
+    days:[
+      {n:"Monday",    t:["[Easy] Reverse Linked List","Draw each step before coding"]},
+      {n:"Tuesday",   t:["[Easy] Merge Two Sorted Lists","[Medium] Reorder List"]},
+      {n:"Wednesday", t:["[Medium] Remove Nth Node From End of List","Fast + slow pointer concept — draw it out"]},
+      {n:"Thursday",  t:["[Medium] Linked List Cycle II","Floyd's algorithm — find cycle entry point"]},
+      {n:"Friday",    t:["[Hard] Merge K Sorted Lists","Use min-heap (priority queue) approach"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Re-solve Reverse LL and Detect Cycle without hints","Linked list = pure pointer management"]},
+    ]},
+  { month:1, title:"Week 6: Stacks & Queues", tip:"Monotonic stack is the single most tested stack pattern in placements. Learn it well.", e:2, m:4, h:1,
+    days:[
+      {n:"Monday",    t:["[Easy] Valid Parentheses","[Easy] Min Stack"]},
+      {n:"Tuesday",   t:["[Medium] Daily Temperatures","Classic monotonic stack — understand the pattern"]},
+      {n:"Wednesday", t:["[Medium] Car Fleet","[Medium] Evaluate Reverse Polish Notation"]},
+      {n:"Thursday",  t:["[Hard] Largest Rectangle in Histogram","Monotonic stack — very frequently asked in interviews"]},
+      {n:"Friday",    t:["[Medium] Generate Parentheses (backtracking preview)","Implement Queue using Stacks"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["What is a monotonic stack? When do you use it?","Re-solve Daily Temperatures from scratch"]},
+    ]},
+  { month:1, title:"Week 7: Recursion & Backtracking", tip:"Draw the recursion tree for EVERY problem this week. The tree IS the algorithm.", e:0, m:4, h:1,
+    days:[
+      {n:"Monday",    t:["[Medium] Subsets","Draw the full recursion tree before writing any code"]},
+      {n:"Tuesday",   t:["[Medium] Combinations","[Medium] Permutations"]},
+      {n:"Wednesday", t:["[Medium] Combination Sum","Notice the 'for loop + recurse' backtracking template"]},
+      {n:"Thursday",  t:["[Medium] Word Search","2D backtracking — mark visited cells, unmark on return"]},
+      {n:"Friday",    t:["[Hard] N-Queens","Classic backtracking — attempt for 45 min minimum"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Re-solve Subsets and Permutations from scratch","Write the backtracking template from memory"]},
+    ]},
+  { month:1, title:"Week 8: Bit Manipulation + Linear Review", tip:"Bit tricks are fast and frequently tested in OAs. XOR is your best friend.", e:5, m:2, h:0,
+    days:[
+      {n:"Monday",    t:["[Easy] Number of 1 Bits","[Easy] Counting Bits","[Easy] Reverse Bits"]},
+      {n:"Tuesday",   t:["[Easy] Missing Number (XOR trick)","[Medium] Sum of Two Integers (no + operator)"]},
+      {n:"Wednesday", t:["[Medium] Reverse Integer","[Easy] Power of Two"]},
+      {n:"Thursday",  t:["Timed mock: 3 mediums in 60 min (Stacks / LL / Backtracking)"]},
+      {n:"Friday",    t:["Month 2 review — patterns: stack, LL, backtracking, bits"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Re-solve 1 hard from Months 1–2 without hints"]},
+    ]},
+
+  // MONTH 3
+  { month:2, title:"Week 9: Binary Trees – Traversal", tip:"Inorder/Preorder/Postorder — know all three cold. DFS on trees is the base of everything.", e:3, m:2, h:0,
+    days:[
+      {n:"Monday",    t:["[Easy] Invert Binary Tree","[Easy] Maximum Depth of Binary Tree"]},
+      {n:"Tuesday",   t:["[Easy] Same Tree","[Easy] Symmetric Tree","[Easy] Path Sum"]},
+      {n:"Wednesday", t:["[Medium] Binary Tree Level Order Traversal","BFS with a queue — important pattern"]},
+      {n:"Thursday",  t:["[Medium] Binary Tree Right Side View","[Medium] Count Good Nodes in Binary Tree"]},
+      {n:"Friday",    t:["[Medium] Diameter of Binary Tree","[Easy] Balanced Binary Tree"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Code all 3 traversals (in/pre/post) from scratch iteratively"]},
+    ]},
+  { month:2, title:"Week 10: BST & Binary Search Trees", tip:"BST property: left < root < right. Inorder traversal of BST gives sorted output.", e:2, m:4, h:0,
+    days:[
+      {n:"Monday",    t:["[Medium] Validate Binary Search Tree","[Easy] Search in a BST"]},
+      {n:"Tuesday",   t:["[Medium] Kth Smallest Element in a BST","[Medium] Lowest Common Ancestor of BST"]},
+      {n:"Wednesday", t:["[Medium] Insert into a Binary Search Tree","[Medium] Delete Node in a BST"]},
+      {n:"Thursday",  t:["[Hard] Binary Tree Maximum Path Sum","Attempt 40 min; hint: think per-node contribution"]},
+      {n:"Friday",    t:["[Medium] Construct Binary Tree from Preorder and Inorder Traversal"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Re-solve Validate BST and LCA from scratch"]},
+    ]},
+  { month:2, title:"Week 11: Heaps & Priority Queues", tip:"Heap = always gives you min or max in O(log n). The 'K-th' pattern always means heap.", e:1, m:4, h:1,
+    days:[
+      {n:"Monday",    t:["[Easy] Kth Largest Element in a Stream","Learn Python heapq / Java PriorityQueue API"]},
+      {n:"Tuesday",   t:["[Medium] Kth Largest Element in an Array","[Medium] K Closest Points to Origin"]},
+      {n:"Wednesday", t:["[Medium] Task Scheduler","[Medium] Design Twitter (simplified)"]},
+      {n:"Thursday",  t:["[Hard] Find Median from Data Stream","Two heaps technique — very clean once you see it"]},
+      {n:"Friday",    t:["[Medium] Reorganize String","Review all 'K-th element' patterns this week"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Re-solve Find Median from Data Stream","When do you use min-heap vs max-heap?"]},
+    ]},
+  { month:2, title:"Week 12: Graph BFS & DFS", tip:"Graph = generalization of trees. Add a visited set and any tree algorithm becomes a graph algorithm.", e:1, m:5, h:1,
+    days:[
+      {n:"Monday",    t:["[Medium] Number of Islands","Classic DFS/BFS on 2D grid — learn this template"]},
+      {n:"Tuesday",   t:["[Medium] Clone Graph","[Medium] Max Area of Island"]},
+      {n:"Wednesday", t:["[Medium] Pacific Atlantic Water Flow","Multi-source BFS — think backwards"]},
+      {n:"Thursday",  t:["[Medium] Course Schedule (Topological Sort)","Learn Kahn's algorithm"]},
+      {n:"Friday",    t:["[Medium] Course Schedule II","[Hard] Word Ladder"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Write DFS + BFS graph templates from memory on paper","Month 3 review — trees, BST, heap, graph"]},
+    ]},
+
+  // MONTH 4
+  { month:3, title:"Week 13: Dynamic Programming – 1D", tip:"DP = recursion + memoization. Always start with recursion, then add memo, then convert to tabulation.", e:1, m:4, h:1,
+    days:[
+      {n:"Monday",    t:["[Easy] Climbing Stairs","Write recursive → memo → tabulation for this one"]},
+      {n:"Tuesday",   t:["[Medium] House Robber","[Medium] House Robber II"]},
+      {n:"Wednesday", t:["[Medium] Longest Palindromic Substring","Expand-around-center approach"]},
+      {n:"Thursday",  t:["[Medium] Palindromic Substrings","[Medium] Decode Ways"]},
+      {n:"Friday",    t:["[Medium] Coin Change","Classic unbounded knapsack — very frequently asked"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Re-solve Coin Change and House Robber from scratch"]},
+    ]},
+  { month:3, title:"Week 14: Dynamic Programming – 2D", tip:"2D DP: fill the table row by row. Understand what dp[i][j] represents before coding.", e:0, m:4, h:2,
+    days:[
+      {n:"Monday",    t:["[Medium] Unique Paths","[Medium] Unique Paths II"]},
+      {n:"Tuesday",   t:["[Medium] Longest Common Subsequence","Classic 2D DP — memorize this"]},
+      {n:"Wednesday", t:["[Medium] Edit Distance","DP on strings — generalization of LCS"]},
+      {n:"Thursday",  t:["[Hard] Burst Balloons","Interval DP — hard; spend 45 min then read approach"]},
+      {n:"Friday",    t:["[Hard] Regular Expression Matching","DP on strings — important for top companies"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Re-solve LCS and Edit Distance from scratch"]},
+    ]},
+  { month:3, title:"Week 15: Greedy Algorithms", tip:"Greedy = make the locally optimal choice. Prove it works or use an example to verify.", e:2, m:4, h:1,
+    days:[
+      {n:"Monday",    t:["[Medium] Jump Game","[Medium] Jump Game II"]},
+      {n:"Tuesday",   t:["[Medium] Gas Station","[Medium] Hand of Straights"]},
+      {n:"Wednesday", t:["[Medium] Merge Intervals","[Medium] Non-overlapping Intervals"]},
+      {n:"Thursday",  t:["[Medium] Meeting Rooms II","[Easy] Meeting Rooms I"]},
+      {n:"Friday",    t:["[Hard] Minimum Number of Arrows to Burst Balloons","Interval scheduling — classic greedy"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Review: how do you decide greedy vs DP?","Re-solve Merge Intervals from scratch"]},
+    ]},
+  { month:3, title:"Week 16: Advanced Graphs + Tries", tip:"Dijkstra = BFS with a priority queue. Union-Find = powerful for connectivity problems.", e:0, m:3, h:2,
+    days:[
+      {n:"Monday",    t:["[Medium] Network Delay Time (Dijkstra's)","Learn Dijkstra's algorithm template"]},
+      {n:"Tuesday",   t:["[Medium] Cheapest Flights Within K Stops (Bellman-Ford)","[Hard] Swim in Rising Water (Dijkstra)"]},
+      {n:"Wednesday", t:["[Medium] Number of Connected Components (Union-Find)","[Medium] Redundant Connection"]},
+      {n:"Thursday",  t:["[Medium] Implement Trie (Prefix Tree)","[Medium] Search Suggestions System"]},
+      {n:"Friday",    t:["[Hard] Word Search II (Trie + Backtracking)","Review all advanced graph patterns"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Month 4 review — DP, Greedy, Adv Graphs, Tries","Write Dijkstra template from memory"]},
+    ]},
+
+  // MONTH 5
+  { month:4, title:"Week 17: Hard DP & DP Patterns", tip:"By now you should see DP patterns. Focus on recognizing the pattern, not memorizing solutions.", e:0, m:2, h:4,
+    days:[
+      {n:"Monday",    t:["[Hard] Longest Increasing Subsequence (O(n log n))","LIS with binary search — important optimization"]},
+      {n:"Tuesday",   t:["[Hard] Distinct Subsequences","[Hard] Interleaving String"]},
+      {n:"Wednesday", t:["[Hard] Maximum Profit in Job Scheduling","DP + binary search combination"]},
+      {n:"Thursday",  t:["[Hard] Stone Game (game theory DP)","[Hard] Partition Equal Subset Sum"]},
+      {n:"Friday",    t:["Review: list all DP patterns (1D, 2D, interval, bitmask)","Re-solve 2 hard DP problems from Week 13–14"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Re-solve Edit Distance and Coin Change back to back timed"]},
+    ]},
+  { month:4, title:"Week 18: Amazon OA Prep", tip:"Amazon focuses: arrays, DP, graphs, and system design. Filter by Amazon on LeetCode.", e:2, m:6, h:2,
+    days:[
+      {n:"Monday",    t:["LeetCode: filter by Amazon — solve 2 mediums","Focus on arrays + hashing problems"]},
+      {n:"Tuesday",   t:["LeetCode Amazon: 2 mediums (DP category)","Time yourself: 25 min per problem"]},
+      {n:"Wednesday", t:["LeetCode Amazon: 1 hard problem","Read: Amazon Leadership Principles"]},
+      {n:"Thursday",  t:["LeetCode Amazon: 2 mediums (graph / BFS)","Practice explaining your approach out loud"]},
+      {n:"Friday",    t:["Full mock: 2 mediums + 1 hard in 90 min","Simulate OA conditions — no hints"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Review: which Amazon problems took too long and why"]},
+    ]},
+  { month:4, title:"Week 19: Google / Flipkart Prep", tip:"Google loves trees, graphs, and elegant O(n log n) solutions. Flipkart focuses on DP and arrays.", e:1, m:6, h:3,
+    days:[
+      {n:"Monday",    t:["LeetCode: filter by Google — 2 mediums (tree / graph)","Focus on clean code and optimal complexity"]},
+      {n:"Tuesday",   t:["LeetCode Google: 1 hard (graph or DP)","Practice talking through your solution"]},
+      {n:"Wednesday", t:["LeetCode Flipkart: 2 mediums (DP / arrays)","[Medium] Minimum Window Substring"]},
+      {n:"Thursday",  t:["LeetCode: 2 hard problems back to back","35 min each — simulate interview pacing"]},
+      {n:"Friday",    t:["System Design basics: read about Load Balancers and Databases","Watch: Gaurav Sen System Design intro (YouTube)"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["System Design: design URL Shortener (read article + take notes)"]},
+    ]},
+  { month:4, title:"Week 20: System Design + Weak Areas", tip:"System Design is 20–30% of your placement score at top companies. Don't skip it.", e:1, m:3, h:2,
+    days:[
+      {n:"Monday",    t:["System Design: design a Chat Application","Cover: WebSockets, DB choice, message queue"]},
+      {n:"Tuesday",   t:["Identify your top 3 weakest topics from Months 1–4","Solve 2 problems from each weak topic"]},
+      {n:"Wednesday", t:["System Design: design Instagram Feed","Cover: CDN, caching, fan-out"]},
+      {n:"Thursday",  t:["LeetCode: 3 mediums from your weakest topic — timed"]},
+      {n:"Friday",    t:["Full mock: random 1 easy + 2 medium + 1 hard in 90 min"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Month 5 review — confidence rating for each topic 1–10"]},
+    ]},
+
+  // MONTH 6
+  { month:5, title:"Week 21: Full Revision Sprint", tip:"Revision = speed. If a medium takes you > 20 min, it means your pattern recognition needs work.", e:5, m:8, h:2,
+    days:[
+      {n:"Monday",    t:["Rapid fire: 5 easy problems in 60 min","No looking at previous solutions"]},
+      {n:"Tuesday",   t:["Rapid fire: 4 mediums in 90 min (Arrays + DP)"]},
+      {n:"Wednesday", t:["Rapid fire: 4 mediums in 90 min (Trees + Graphs)"]},
+      {n:"Thursday",  t:["Rapid fire: 4 mediums in 90 min (Stacks + Backtracking)"]},
+      {n:"Friday",    t:["Re-solve 2 hard problems you found hardest this journey","No hints — pure recall"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["OOPS concepts revision: 4 pillars, SOLID, design patterns"]},
+    ]},
+  { month:5, title:"Week 22: CS Fundamentals (OS, DBMS, CN)", tip:"These are asked in every placement interview. 2 days of focused study > 2 weeks of passive reading.", e:0, m:3, h:0,
+    days:[
+      {n:"Monday",    t:["OS: Process vs Thread, Scheduling algorithms (FCFS, SJF, Round Robin)","Deadlock: conditions + prevention"]},
+      {n:"Tuesday",   t:["OS: Virtual Memory, Paging, Segmentation","OS: Semaphores, Mutex, Race Conditions"]},
+      {n:"Wednesday", t:["DBMS: Normalization (1NF–3NF), ER Diagrams","DBMS: Transactions, ACID properties, Isolation levels"]},
+      {n:"Thursday",  t:["DBMS: Indexes, B-Trees, Query optimization basics","SQL: Write 10 queries (joins, aggregates, subqueries)"]},
+      {n:"Friday",    t:["CN: TCP vs UDP, OSI model, HTTP/HTTPS, DNS","CN: Sockets, 3-way handshake, REST API basics"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Mock: 15 CS fundamentals Q&A — answer out loud"]},
+    ]},
+  { month:5, title:"Week 23: Mock Interviews + HR Prep", tip:"Mock interviews are non-negotiable. You cannot think about talking AND coding at the same time without practice.", e:1, m:4, h:1,
+    days:[
+      {n:"Monday",    t:["Mock Interview #1: ask a friend to interview you (2 mediums + 1 hard)","Practice talking while coding — narrate your thoughts"]},
+      {n:"Tuesday",   t:["HR prep: write answers to 10 common HR questions","Tell me about yourself, Strengths/Weaknesses, Why this company"]},
+      {n:"Wednesday", t:["Mock Interview #2: LeetCode Medium Contest problems under 45 min"]},
+      {n:"Thursday",  t:["Project prep: articulate your 2 best projects in STAR format","Anticipate: How does X work? What would you improve?"]},
+      {n:"Friday",    t:["LeetCode: 2 new mediums you've never seen before — timed"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest"]},
+      {n:"Sunday",    t:["Full mock: Technical + HR round back to back with a friend"]},
+    ]},
+  { month:5, title:"Week 24: Final Placement Sprint", tip:"You've done the work. This week is about confidence, not new topics. Trust your preparation.", e:2, m:4, h:2,
+    days:[
+      {n:"Monday",    t:["Solve 2 mediums you haven't seen — pure pattern recognition test"]},
+      {n:"Tuesday",   t:["System Design: explain one system design to someone else out loud"]},
+      {n:"Wednesday", t:["Revise: all patterns list (write them from memory)","Quick re-solve: 1 easy + 1 medium + 1 hard back to back"]},
+      {n:"Thursday",  t:["Mock Interview #3: full technical round simulation","No hints, 60 min total, talk through everything"]},
+      {n:"Friday",    t:["Light day: revise HR answers, review projects","Do NOT grind new problems — rest your mind"]},
+      {n:"Saturday",  t:["LeetCode Weekly Contest (last one of the journey!)"]},
+      {n:"Sunday",    t:["Reflect: compare Day 1 vs Day 180 of your journey","YOU ARE PLACEMENT-READY. Go get it."]},
+    ]},
+];
+
+let state = JSON.parse(localStorage.getItem('dsa_state') || '{}');
+let openWeeks = new Set();
+let activeMonth = 0;
+
+function save() { localStorage.setItem('dsa_state', JSON.stringify(state)); }
+
+function totalTasks() {
+  return SCHEDULE.reduce((a, w) => a + w.days.reduce((b, d) => b + d.t.length, 0), 0);
+}
+
+function doneTasks() {
+  let n = 0;
+  SCHEDULE.forEach((w, wi) => {
+    w.days.forEach((d, di) => {
+      d.t.forEach((_, ti) => { if (state[wi]?.[di]?.[ti]) n++; });
+    });
+  });
+  return n;
+}
+
+function probsSolved() {
+  let n = 0;
+  SCHEDULE.forEach((w, wi) => {
+    w.days.forEach((d, di) => {
+      d.t.forEach((t, ti) => {
+        if (state[wi]?.[di]?.[ti] && /\[(Easy|Medium|Hard)\]/.test(t)) n++;
+      });
+    });
+  });
+  return n;
+}
+
+function weekDone(wi) {
+  const w = SCHEDULE[wi];
+  let total = 0, done = 0;
+  w.days.forEach((d, di) => {
+    d.t.forEach((_, ti) => {
+      total++;
+      if (state[wi]?.[di]?.[ti]) done++;
+    });
+  });
+  return { total, done, pct: total ? Math.round(done / total * 100) : 0 };
+}
+
+function updateStats() {
+  const done = doneTasks();
+  const total = totalTasks();
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-probs').textContent = probsSolved();
+  document.getElementById('s-pct').textContent = Math.round(done / total * 100) + '%';
+  let streak = parseInt(localStorage.getItem('dsa_streak') || '0');
+  document.getElementById('s-streak').textContent = streak;
+  updateDots();
+}
+
+function updateDots() {
+  const strip = document.getElementById('dotstrip');
+  strip.innerHTML = '';
+  SCHEDULE.forEach((w, wi) => {
+    const {pct} = weekDone(wi);
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (pct === 100 ? ' done-dot' : pct > 0 ? ' partial' : '');
+    dot.title = w.title + ' — ' + pct + '%';
+    strip.appendChild(dot);
+  });
+}
+
+const MONTH_LABELS = [
+  "Month 1 — Foundations",
+  "Month 2 — Linear Structures",
+  "Month 3 — Trees & Graphs",
+  "Month 4 — Advanced Algorithms",
+  "Month 5 — Company Patterns",
+  "Month 6 — Placement Sprint",
+];
+
+function renderMonthNav() {
+  const nav = document.getElementById('mnav');
+  nav.innerHTML = '';
+  MONTH_LABELS.forEach((lbl, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'mnth-btn' + (i === activeMonth ? ' active' : '');
+    btn.textContent = lbl.split(' — ')[0];
+    btn.title = lbl;
+    btn.onclick = () => { activeMonth = i; renderMonthNav(); renderWeeks(); };
+    nav.appendChild(btn);
+  });
+}
+
+function renderWeeks() {
+  const grid = document.getElementById('wgrid');
+  grid.innerHTML = '';
+  SCHEDULE.forEach((week, wi) => {
+    if (week.month !== activeMonth) return;
+    const {pct} = weekDone(wi);
+    const card = document.createElement('div');
+    card.className = 'week-card';
+    const isOpen = openWeeks.has(wi);
+
+    const head = document.createElement('div');
+    head.className = 'week-head';
+    head.innerHTML = `
+      <span class="week-title">${week.title}</span>
+      <div class="week-badges">
+        ${week.e ? `<span class="badge badge-e">${week.e}E</span>` : ''}
+        ${week.m ? `<span class="badge badge-m">${week.m}M</span>` : ''}
+        ${week.h ? `<span class="badge badge-h">${week.h}H</span>` : ''}
+        ${pct === 100 ? `<span class="badge badge-done">✓ Done</span>` : ''}
+        <span class="chevron ${isOpen ? 'open' : ''}">▼</span>
+      </div>`;
+    head.onclick = () => {
+      if (openWeeks.has(wi)) openWeeks.delete(wi); else openWeeks.add(wi);
+      renderWeeks();
+    };
+    card.appendChild(head);
+
+    if (isOpen) {
+      const tip = document.createElement('div');
+      tip.className = 'tip-box';
+      tip.innerHTML = `<div class="tip-label">Week tip</div>${week.tip}`;
+      card.appendChild(tip);
+
+      const daysWrap = document.createElement('div');
+      daysWrap.className = 'days-wrap';
+      week.days.forEach((day, di) => {
+        const row = document.createElement('div');
+        row.className = 'day-row';
+        const isWeekend = day.n === 'Saturday' || day.n === 'Sunday';
+        row.innerHTML = `<div class="day-name ${isWeekend ? 'weekend' : ''}">${day.n}</div>`;
+        const tasksDiv = document.createElement('div');
+        tasksDiv.className = 'day-tasks';
+        day.t.forEach((taskText, ti) => {
+          const isDone = !!state[wi]?.[di]?.[ti];
+          const item = document.createElement('div');
+          item.className = 'task-item';
+          item.innerHTML = `
+            <div class="task-cb ${isDone ? 'done' : ''}"></div>
+            <span class="task-txt ${isDone ? 'done' : ''}">${taskText}</span>`;
+          item.onclick = () => {
+            if (!state[wi]) state[wi] = {};
+            if (!state[wi][di]) state[wi][di] = {};
+            state[wi][di][ti] = !state[wi][di][ti];
+            const today = new Date().toDateString();
+            const last = localStorage.getItem('dsa_last_day');
+            let streak = parseInt(localStorage.getItem('dsa_streak') || '0');
+            if (last !== today) {
+              const yesterday = new Date(Date.now() - 86400000).toDateString();
+              streak = last === yesterday ? streak + 1 : 1;
+              localStorage.setItem('dsa_streak', streak);
+              localStorage.setItem('dsa_last_day', today);
+            }
+            save();
+            renderWeeks();
+            updateStats();
+          };
+          tasksDiv.appendChild(item);
+        });
+        row.appendChild(tasksDiv);
+        daysWrap.appendChild(row);
+      });
+      card.appendChild(daysWrap);
+
+      const footer = document.createElement('div');
+      footer.className = 'week-footer';
+      footer.innerHTML = `
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <div class="prog-label">${pct}%</div>`;
+      card.appendChild(footer);
+    }
+    grid.appendChild(card);
+  });
+}
+
+function resetAll() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  state = {};
+  save();
+  localStorage.removeItem('dsa_streak');
+  localStorage.removeItem('dsa_last_day');
+  renderWeeks();
+  updateStats();
+}
+
+renderMonthNav();
+renderWeeks();
+updateStats();
+const firstWeek = SCHEDULE.findIndex(w => w.month === activeMonth);
+if (firstWeek >= 0) { openWeeks.add(firstWeek); renderWeeks(); }
+</script>
+</body>
+</html>
